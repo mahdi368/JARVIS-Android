@@ -22,25 +22,22 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           accept-android-sdk-licenses: true
-
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses
-
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          log-accepted-android-sdk-licenses: false
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Extract JARVIS source
         run: |
           unzip -o JARVIS_ULTIMATE_ANDROID_SOURCE.zip -d jarvis_source
           PROJECT_DIR=$(find jarvis_source -name settings.gradle.kts -printf '%h\n' | head -n 1)
+
           if [ -z "$PROJECT_DIR" ]; then
-            echo "Project folder not found!"
+            echo "ERROR: Project folder not found!"
             exit 1
           fi
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Install Gradle
@@ -52,7 +49,7 @@ jobs:
       - name: Build JARVIS APK
         run: |
           cd "$PROJECT_DIR"
-          gradle assembleDebug
+          gradle assembleDebug --no-daemon
 
       - name: Upload JARVIS APK
         uses: actions/upload-artifact@v4
@@ -60,5 +57,3 @@ jobs:
           name: JARVIS-ULTIMATE-APK
           path: '**/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
-
-  
