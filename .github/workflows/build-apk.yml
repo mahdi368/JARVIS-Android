@@ -1,11 +1,11 @@
-name: Build JARVIS V2 APK
+name: Build JARVIS ULTIMATE APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "JARVIS_Persian_HUD_V2_Source_FIXED.zip"
-      - ".github/workflows/build-apk.yml"
+      - 'JARVIS_ULTIMATE_ANDROID_SOURCE.zip'
+      - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
@@ -15,40 +15,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Extract JARVIS source
+      - name: Extract source
         run: |
-          mkdir source
-          unzip -q JARVIS_Persian_HUD_V2_Source_FIXED.zip -d source
+          unzip -o JARVIS_ULTIMATE_ANDROID_SOURCE.zip -d jarvis_source
+          PROJECT_DIR=$(find jarvis_source -name settings.gradle.kts -printf '%h\n' | head -n 1)
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
-      - name: Locate Gradle project
+      - name: Install Gradle
         run: |
-          PROJECT_DIR=$(find source -name settings.gradle.kts -printf '%h\n' | head -1)
-          if [ -z "$PROJECT_DIR" ]; then
-            PROJECT_DIR=$(find source -name settings.gradle -printf '%h\n' | head -1)
-          fi
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Gradle project not found"
-            exit 1
-          fi
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          wget https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q gradle-8.9-bin.zip
+          echo "$PWD/gradle-8.9/bin" >> $GITHUB_PATH
 
       - name: Build APK
-        run: gradle -p "$PROJECT_DIR" assembleDebug
+        run: |
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: JARVIS-V2-APK
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          name: JARVIS-ULTIMATE-APK
+          path: '**/build/outputs/apk/debug/*.apk'
