@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "JARVIS_Persian_HUD_V2_Source.zip"
+      - "JARVIS_Persian_HUD_V2_Source_FIXED.zip"
       - ".github/workflows/build-apk.yml"
 
 jobs:
@@ -29,7 +29,7 @@ jobs:
       - name: Extract JARVIS source
         run: |
           mkdir source
-          unzip -q JARVIS_Persian_HUD_V2_Source.zip -d source
+          unzip -q JARVIS_Persian_HUD_V2_Source_FIXED.zip -d source
 
       - name: Locate Gradle project
         run: |
